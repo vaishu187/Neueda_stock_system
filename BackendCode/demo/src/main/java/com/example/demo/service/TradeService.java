@@ -4,6 +4,7 @@ import com.example.demo.dto.TradeRequest;
 import com.example.demo.dto.TradeResponse;
 import com.example.demo.entity.Trade;
 import com.example.demo.enums.TradeStatus;
+import com.example.demo.exception.InvalidTradeOperationException;
 import com.example.demo.repository.TradeRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -22,12 +23,21 @@ public class TradeService {
     private TradeRepository tradeRepository;
 
     public TradeResponse placeOrder(TradeRequest request) {
+
+//        if("SELL".equalsIgnoreCase(request.getBuyOrSell())){
+//            boolean hasBuy = tradeRepository.existsByStockTickerAndBuyOrSellIgnoreCase(
+//                    request.getStockTicker(), "BUY");
+//
+//            if(!hasBuy){
+//                throw new InvalidTradeOperationException("Cannot sell stock ' "+request.getStockTicker()+" 'without a buy order");
+//            }
+//        }
         Trade trade = new Trade();
         trade.setStockTicker(request.getStockTicker());
         trade.setPrice(request.getPrice());
         trade.setVolume(request.getVolume());
         trade.setBuyOrSell(request.getBuyOrSell());
-        trade.setStatusCode(TradeStatus.PENDING);
+        trade.setStatusCode(request.getStatusCode());
         trade.setTimestamp(LocalDateTime.now());
 
         Trade savedTrade = tradeRepository.save(trade);

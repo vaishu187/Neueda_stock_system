@@ -5,5 +5,6 @@ package com.example.demo.enums;
 public enum TradeStatus {
     PENDING,
     FILLED,
-    REJECTED
-}
+    REJECTED,
+    COMPLETED
+};
