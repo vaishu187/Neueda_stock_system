@@ -11,5 +11,7 @@ import java.util.List;
 @Repository  // Optional; Spring can detect this without @Repository as well
 public interface TradeRepository extends JpaRepository<Trade, Long> {
     List<Trade> findByStatusCode(TradeStatus statusCode);
+
+    //boolean existsByStockTickerAndBuyOrSellIgnoreCase(String stockTicker, String buyOrSell);
     // No additional methods needed for basic CRUD.
 }
