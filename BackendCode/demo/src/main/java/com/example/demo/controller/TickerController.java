@@ -20,8 +20,4 @@ public class TickerController {
         return tickerRepository.findAll();
     }
 
-    @PostMapping
-    public Ticker createTicker(@RequestBody Ticker ticker) {
-        return tickerRepository.save(ticker);
-    }
 }
