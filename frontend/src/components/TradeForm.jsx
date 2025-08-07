@@ -1,0 +1,87 @@
+import React, { useState, useEffect } from "react";
+import { placeTrade } from "../api/api";
+
+export default function TradeForm({ onTradePlaced, prefillTicker }) {
+  const [formData, setFormData] = useState({
+    stockTicker: "",
+    price: "",
+    volume: "",
+    buyOrSell: "BUY"
+  });
+
+  useEffect(() => {
+    if (prefillTicker) {
+      setFormData(prev => ({ ...prev, stockTicker: prefillTicker }));
+    }
+  }, [prefillTicker]);
+
+  const handleChange = (e) => setFormData({ ...formData, [e.target.name]: e.target.value });
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    try {
+      await placeTrade({
+        ...formData,
+        price: parseFloat(formData.price),
+        volume: parseInt(formData.volume, 10)
+      });
+      alert("Trade placed successfully!");
+      onTradePlaced();
+      setFormData({ stockTicker: "", price: "", volume: "", buyOrSell: "BUY" });
+    } catch (err) {
+      console.error(err);
+      alert("Error placing trade");
+    }
+  };
+
+  return (
+    <form className="row g-3" onSubmit={handleSubmit}>
+      <div className="col-md-4">
+        <input
+          className="form-control"
+          name="stockTicker"
+          placeholder="Stock Ticker"
+          value={formData.stockTicker}
+          onChange={handleChange}
+          required
+        />
+      </div>
+      <div className="col-md-3">
+        <input
+          className="form-control"
+          name="price"
+          type="number"
+          placeholder="Price"
+          value={formData.price}
+          onChange={handleChange}
+          required
+        />
+      </div>
+      <div className="col-md-3">
+        <input
+          className="form-control"
+          name="volume"
+          type="number"
+          placeholder="Volume"
+          value={formData.volume}
+          onChange={handleChange}
+          required
+        />
+      </div>
+      <div className="col-md-2">
+        <select
+          className="form-select"
+          name="buyOrSell"
+          value={formData.buyOrSell}
+          onChange={handleChange}
+        >
+          <option value="BUY">BUY</option>
+          <option value="SELL">SELL</option>
+        </select>
+      </div>
+      <div className="col-12">
+        <button className="btn btn-primary" type="submit">Place Trade</button>
+      </div>
+    </form>
+  );
+}
