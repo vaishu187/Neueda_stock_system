@@ -1,21 +1,25 @@
 import React, { useState, useEffect } from "react";
 import { placeTrade } from "../api/api";
 
-export default function TradeForm({ onTradePlaced, prefillTicker }) {
+export default function TradeForm({ onTradePlaced, prefillTicker, prefillPrice }) {
   const [formData, setFormData] = useState({
     stockTicker: "",
     price: "",
     volume: "",
-    buyOrSell: "BUY"
+    buyOrSell: "BUY",
+    statusCode: "PENDING",
   });
 
   useEffect(() => {
-    if (prefillTicker) {
-      setFormData(prev => ({ ...prev, stockTicker: prefillTicker }));
-    }
-  }, [prefillTicker]);
+    setFormData((prev) => ({
+      ...prev,
+      stockTicker: prefillTicker || "",
+      price: prefillPrice || "",
+    }));
+  }, [prefillTicker, prefillPrice]);
 
-  const handleChange = (e) => setFormData({ ...formData, [e.target.name]: e.target.value });
+  const handleChange = (e) =>
+    setFormData({ ...formData, [e.target.name]: e.target.value });
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -23,11 +27,17 @@ export default function TradeForm({ onTradePlaced, prefillTicker }) {
       await placeTrade({
         ...formData,
         price: parseFloat(formData.price),
-        volume: parseInt(formData.volume, 10)
+        volume: parseInt(formData.volume, 10),
       });
       alert("Trade placed successfully!");
       onTradePlaced();
-      setFormData({ stockTicker: "", price: "", volume: "", buyOrSell: "BUY" });
+      setFormData({
+        stockTicker: "",
+        price: "",
+        volume: "",
+        buyOrSell: "BUY",
+        statusCode: "PENDING",
+      });
     } catch (err) {
       console.error(err);
       alert("Error placing trade");
@@ -44,6 +54,7 @@ export default function TradeForm({ onTradePlaced, prefillTicker }) {
           value={formData.stockTicker}
           onChange={handleChange}
           required
+          readOnly={!!prefillTicker} // read-only if coming from Home
         />
       </div>
       <div className="col-md-3">
@@ -55,6 +66,7 @@ export default function TradeForm({ onTradePlaced, prefillTicker }) {
           value={formData.price}
           onChange={handleChange}
           required
+          readOnly={!!prefillPrice} // read-only if coming from Home
         />
       </div>
       <div className="col-md-3">
@@ -80,7 +92,9 @@ export default function TradeForm({ onTradePlaced, prefillTicker }) {
         </select>
       </div>
       <div className="col-12">
-        <button className="btn btn-primary" type="submit">Place Trade</button>
+        <button className="btn btn-primary" type="submit">
+          Place Trade
+        </button>
       </div>
     </form>
   );
