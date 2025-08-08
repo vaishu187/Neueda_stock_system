@@ -22,19 +22,7 @@ export default function Trades() {
     fetchTrades();
   }, []);
 
-  // ✅ Calculate summary: unique ticker + total volume
-  const tickerSummary = trades.reduce((acc, trade) => {
-    if (!acc[trade.stockTicker]) {
-      acc[trade.stockTicker] = 0;
-    }
-    acc[trade.stockTicker] += trade.volume;
-    return acc;
-  }, {});
-
-  const summaryRows = Object.entries(tickerSummary).map(([ticker, totalVolume]) => ({
-    ticker,
-    totalVolume,
-  }));
+  
 
   return (
     <div className="container mt-4">
@@ -46,24 +34,7 @@ export default function Trades() {
       />
       <hr />
 
-      {/* ✅ Summary Table */}
-      <h3 className="mt-4">Ticker Volume Summary</h3>
-      <table className="table table-bordered table-sm">
-        <thead className="table-light">
-          <tr>
-            <th>Ticker</th>
-            <th>Total Volume</th>
-          </tr>
-        </thead>
-        <tbody>
-          {summaryRows.map((row) => (
-            <tr key={row.ticker}>
-              <td>{row.ticker}</td>
-              <td>{row.totalVolume}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
+    
 
       <h3 className="mt-4">Your Trades</h3>
       <TradeFilter onFiltered={setTrades} />
@@ -71,4 +42,6 @@ export default function Trades() {
     </div>
   );
 }
+
+
 
