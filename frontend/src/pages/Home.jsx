@@ -1,47 +1,53 @@
+// Home.jsx
 import React, { useEffect, useState } from "react";
-import { getAllTrades } from "../api/api";
+import axios from "axios";
 import { useNavigate } from "react-router-dom";
 
 export default function Home() {
-  const [stocks, setStocks] = useState([]);
+  const [tickers, setTickers] = useState([]);
   const navigate = useNavigate();
 
   useEffect(() => {
-    getAllTrades().then(res => {
-      const unique = {};
-      res.data.forEach(t => {
-        unique[t.stockTicker] = t.price; // latest price overwrite
-      });
-      const list = Object.entries(unique).map(([ticker, price]) => ({ ticker, price }));
-      setStocks(list);
-    }).catch(err => console.error(err));
+    axios
+      .get("http://localhost:8080/api/tickers")
+      .then((res) => setTickers(res.data))
+      .catch((err) => console.error("Failed to fetch tickers", err));
   }, []);
 
-  const handleBuy = (ticker) => {
-    navigate(`/trades?ticker=${ticker}`);
+  const handleBuy = (ticker, price) => {
+    navigate(`/trades?ticker=${ticker}&price=${price}`);
   };
 
   return (
-    <div className="container mt-4">
-      <h2 className="mb-4">Available Stocks</h2>
-      <div className="row">
-        {stocks.map((stock, index) => (
-          <div className="col-md-4 mb-3" key={index}>
-            <div className="card shadow-sm">
-              <div className="card-body">
-                <h5 className="card-title">{stock.ticker}</h5>
-                <p className="card-text">Price: ₹{stock.price}</p>
-                <button 
-                  className="btn btn-success"
-                  onClick={() => handleBuy(stock.ticker)}
+    <div className="container mt-5">
+      <h2 className="mb-4">Available Tickers</h2>
+      <table className="table table-bordered">
+        <thead>
+          <tr>
+            <th>Ticker</th>
+            <th>Company Name</th>
+            <th>Current Price</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          {tickers.map((ticker) => (
+            <tr key={ticker.id}>
+              <td>{ticker.symbol}</td>
+              <td>{ticker.companyName}</td>
+              <td>{ticker.price}</td>
+              <td>
+                <button
+                  className="btn btn-primary"
+                  onClick={() => handleBuy(ticker.symbol, ticker.price)}
                 >
                   Buy
                 </button>
-              </div>
-            </div>
-          </div>
-        ))}
-      </div>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
     </div>
   );
 }
