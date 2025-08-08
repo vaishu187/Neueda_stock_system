@@ -7,8 +7,9 @@ export default function TradeList({ trades }) {
         <tr>
           <th>ID</th>
           <th>Stock</th>
-          <th>Price</th>
+          <th>Ticker Price</th>
           <th>Volume</th>
+          <th>Total Value</th>
           <th>Type</th>
           <th>Status</th>
           <th>Timestamp</th>
@@ -21,7 +22,12 @@ export default function TradeList({ trades }) {
             <td>{trade.stockTicker}</td>
             <td>₹{trade.price}</td>
             <td>{trade.volume}</td>
-            <td className={trade.buyOrSell === "BUY" ? "text-success" : "text-danger"}>
+            <td>₹{(trade.price * trade.volume).toFixed(2)}</td>
+            <td
+              className={
+                trade.buyOrSell === "BUY" ? "text-success" : "text-danger"
+              }
+            >
               {trade.buyOrSell}
             </td>
             <td>{trade.statusCode}</td>
