@@ -1,34 +1,28 @@
 package com.example.demo.entity;
 
+import jakarta.persistence.Entity;
+import jakarta.persistence.Table;
 import jakarta.persistence.*;
 
 @Entity
+@Table(name = "ticker")
 public class Ticker {
-
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
     private String symbol;
-    private String name;
+    private String companyName;
     private Double price;
-
-    public Ticker() {}
-
-    public Ticker(String symbol,String name, Double price) {
-        this.symbol = symbol;
-        this.price = price;
-        this.name = name; // Assuming name is same as symbol for simplicity
-    }
-    public String getName() {
-        return name;
-    }
-    public void setName(String name) {
-        this.name = name;
-    }
+    private String sector;
+    // getters and setters
 
     public Long getId() {
         return id;
+    }
+
+    public void setId(Long id) {
+        this.id = id;
     }
 
     public String getSymbol() {
@@ -39,6 +33,14 @@ public class Ticker {
         this.symbol = symbol;
     }
 
+    public String getCompanyName() {
+        return companyName;
+    }
+
+    public void setCompanyName(String companyName) {
+        this.companyName = companyName;
+    }
+
     public Double getPrice() {
         return price;
     }
@@ -46,4 +48,13 @@ public class Ticker {
     public void setPrice(Double price) {
         this.price = price;
     }
+
+    public String getSector() {
+        return sector;
+    }
+
+    public void setSector(String sector) {
+        this.sector = sector;
+    }
 }
+
