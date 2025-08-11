@@ -45,10 +45,10 @@ export default function TradeForm({ onTradePlaced, prefillTicker, prefillPrice }
   };
 
   return (
-    <form className="row g-3" onSubmit={handleSubmit}>
+    <form className="row g-3 text-white" onSubmit={handleSubmit}>
       <div className="col-md-4">
         <input
-          className="form-control"
+          className="form-control bg-white text-dark"
           name="stockTicker"
           placeholder="Stock Ticker"
           value={formData.stockTicker}
@@ -59,7 +59,7 @@ export default function TradeForm({ onTradePlaced, prefillTicker, prefillPrice }
       </div>
       <div className="col-md-3">
         <input
-          className="form-control"
+          className="form-control bg-white text-dark"
           name="price"
           type="number"
           placeholder="Price"
@@ -71,7 +71,7 @@ export default function TradeForm({ onTradePlaced, prefillTicker, prefillPrice }
       </div>
       <div className="col-md-3">
         <input
-          className="form-control"
+          className="form-control bg-white text-dark"
           name="volume"
           type="number"
           placeholder="Volume"
@@ -82,7 +82,7 @@ export default function TradeForm({ onTradePlaced, prefillTicker, prefillPrice }
       </div>
       <div className="col-md-2">
         <select
-          className="form-select"
+          className="form-select bg-white text-dark"
           name="buyOrSell"
           value={formData.buyOrSell}
           onChange={handleChange}
@@ -91,8 +91,8 @@ export default function TradeForm({ onTradePlaced, prefillTicker, prefillPrice }
           <option value="SELL">SELL</option>
         </select>
       </div>
-      <div className="col-12">
-        <button className="btn btn-primary" type="submit">
+      <div className="col-12 d-flex justify-content-center">
+        <button className="btn btn-primary px-5" type="submit">
           Place Trade
         </button>
       </div>

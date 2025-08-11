@@ -11,3 +11,67 @@ code {
   font-family: source-code-pro, Menlo, Monaco, Consolas, 'Courier New',
     monospace;
 }
+
+/* Add this CSS to your project (e.g. index.css or App.css) */
+/* Compact, bordered, black & white table */
+
+.compact-table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed; /* fix widths */
+  font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+  font-size: 0.85rem;
+}
+
+.compact-table thead {
+  background-color: #000;
+  color: #fff;
+}
+
+.compact-table th,
+.compact-table td {
+  border: 1px solid #000;
+  padding: 6px 8px;
+  text-align: center;  /* center all content */
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.compact-table tbody tr:nth-child(even) {
+  background-color: #f9f9f9;
+}
+
+.compact-table tbody tr:hover {
+  background-color: #d3d3d3;
+}
+
+.compact-table th {
+  font-weight: 700;
+}
+
+/* Set max width for columns to avoid extra spacing */
+.compact-table th:nth-child(1),
+.compact-table td:nth-child(1) {
+  max-width: 80px; /* Ticker */
+}
+
+.compact-table th:nth-child(2),
+.compact-table td:nth-child(2) {
+  max-width: 180px; /* Company Name */
+}
+
+.compact-table th:nth-child(3),
+.compact-table td:nth-child(3) {
+  max-width: 100px; /* Price */
+}
+
+.compact-table th:nth-child(4),
+.compact-table td:nth-child(4) {
+  max-width: 80px; /* Action button */
+}
+
+.compact-table button.btn {
+  padding: 3px 8px;
+  font-size: 0.85rem;
+}

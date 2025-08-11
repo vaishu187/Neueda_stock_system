@@ -22,19 +22,27 @@ export default function Trades() {
     fetchTrades();
   }, []);
 
-  
-
   return (
     <div className="container mt-4">
-      <h2 className="mb-3">Place a Trade</h2>
-      <TradeForm
-        onTradePlaced={fetchTrades}
-        prefillTicker={tickerFromHome}
-        prefillPrice={priceFromHome}
-      />
-      <hr />
+      <h2 className="mb-3 text-dark">Place a Trade</h2>
 
-    
+      <div
+        className="card p-4 mb-4 shadow-sm border rounded bg-dark text-white"
+        style={{ transition: "transform 0.2s ease" }}
+        onMouseEnter={(e) => (e.currentTarget.style.transform = "scale(1.02)")}
+        onMouseLeave={(e) => (e.currentTarget.style.transform = "scale(1)")}
+      >
+        <TradeForm
+          onTradePlaced={fetchTrades}
+          prefillTicker={tickerFromHome}
+          prefillPrice={priceFromHome}
+          inputClassName="bg-white text-dark"
+          buttonWrapperClassName="d-flex justify-content-center mt-3"
+          buttonClassName="btn btn-success"
+        />
+      </div>
+
+      <hr />
 
       <h3 className="mt-4">Your Trades</h3>
       <TradeFilter onFiltered={setTrades} />
@@ -42,6 +50,3 @@ export default function Trades() {
     </div>
   );
 }
-
-
-
