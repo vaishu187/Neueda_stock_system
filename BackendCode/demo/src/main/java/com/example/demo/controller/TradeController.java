@@ -8,6 +8,7 @@ import com.example.demo.service.TradeService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
+import java.math.BigDecimal;
 import java.util.List;
 
 @RestController
@@ -48,5 +49,13 @@ public class TradeController {
     public List<TradeResponse> getTradeByStatusCode(@PathVariable TradeStatus statusCode) {
         return tradeService.getTradeByStatusCode(statusCode);
     }
+
+
+    @PutMapping("/{id}/sell")
+    public TradeResponse sellTrade(@PathVariable Long id, @RequestParam BigDecimal sellingPrice) {
+        return tradeService.sellTrade(id, sellingPrice);
+    }
+
+
 
 }
