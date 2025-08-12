@@ -15,12 +15,36 @@ export default function Trades() {
   const fetchTrades = () => {
     getAllTrades()
       .then((res) => setTrades(res.data))
-      .catch((err) => console.error(err));
+      .catch((err) => console.error("fetchTrades error:", err));
   };
 
   useEffect(() => {
     fetchTrades();
   }, []);
+
+  const handleSell = async (id, sellingPrice) => {
+    try {
+      const response = await fetch(
+        `http://localhost:8080/api/trades/${id}/sell?sellingPrice=${sellingPrice}`,
+        {
+          method: "PUT",
+          headers: {
+            "Content-Type": "application/json",
+          },
+        }
+      );
+
+      if (!response.ok) {
+        throw new Error(`Sell failed: ${response.statusText}`);
+      }
+
+      alert("Trade sold successfully!");
+      fetchTrades();
+    } catch (error) {
+      console.error("Error selling trade:", error);
+      alert(`Sell failed: ${error}`);
+    }
+  };
 
   return (
     <div className="container mt-4">
@@ -46,7 +70,7 @@ export default function Trades() {
 
       <h3 className="mt-4">Your Trades</h3>
       <TradeFilter onFiltered={setTrades} />
-      <TradeList trades={trades} />
+      <TradeList trades={trades} onSell={handleSell} />
     </div>
   );
 }
