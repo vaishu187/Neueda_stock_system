@@ -8,6 +8,8 @@ import com.example.demo.enums.TradeStatus;
 import com.example.demo.exception.InvalidTradeOperationException;
 import com.example.demo.repository.SoldTradeRepository;
 import com.example.demo.repository.TradeRepository;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -23,6 +25,8 @@ import java.util.stream.Collectors;
 @Transactional
 public class TradeService {
 
+    private static final Logger logger = LoggerFactory.getLogger(TradeService.class);
+
     @Autowired
     private TradeRepository tradeRepository;
 
@@ -36,6 +40,7 @@ public class TradeService {
 //                throw new InvalidTradeOperationException("Cannot sell stock ' "+request.getStockTicker()+" 'without a buy order");
 //            }
 //        }
+        logger.info("Placing new trade order: {}", request);
         Trade trade = new Trade();
         trade.setStockTicker(request.getStockTicker());
         trade.setPrice(request.getPrice());
@@ -45,6 +50,7 @@ public class TradeService {
         trade.setTimestamp(LocalDateTime.now());
 
         Trade savedTrade = tradeRepository.save(trade);
+        logger.debug("Trade saved: {}", savedTrade);
 
         return new TradeResponse(
                 savedTrade.getId(),
@@ -58,21 +64,30 @@ public class TradeService {
     }
 
     public List<TradeResponse> getAllTrades() {
+        logger.info("Fetching all trades");
         return tradeRepository.findAll().stream()
-                .map(t -> new TradeResponse(
-                        t.getId(),
-                        t.getStockTicker(),
-                        t.getPrice(),
-                        t.getVolume(),
-                        t.getBuyOrSell(),
-                        t.getStatusCode(),
-                        t.getTimestamp()))
+                .map(t -> {
+                    logger.debug("Processing trade: {}", t);
+                    return new TradeResponse(
+                            t.getId(),
+                            t.getStockTicker(),
+                            t.getPrice(),
+                            t.getVolume(),
+                            t.getBuyOrSell(),
+                            t.getStatusCode(),
+                            t.getTimestamp()
+                    );
+                })
                 .collect(Collectors.toList());
     }
 
     public TradeResponse getTradeById(Long id) {
+        logger.info("Fetching trade by ID: {}", id);
         Trade trade = tradeRepository.findById(id)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Trade not found"));
+                .orElseThrow(() -> {
+                    logger.error("Trade not found with ID: {}", id);
+                    return new ResponseStatusException(HttpStatus.NOT_FOUND, "Trade not found");
+                });
 
         return new TradeResponse(
                 trade.getId(),
@@ -87,34 +102,42 @@ public class TradeService {
 
     // TradeService.java
     public List<TradeResponse> getTradeByStatusCode(TradeStatus statusCode) {
+        logger.info("Fetching trades with status: {}", statusCode);
         List<Trade> trades = tradeRepository.findByStatusCode(statusCode);
         return trades.stream()
-                .map(t -> new TradeResponse(
-                        t.getId(),
-                        t.getStockTicker(),
-                        t.getPrice(),
-                        t.getVolume(),
-                        t.getBuyOrSell(),
-                        t.getStatusCode(),
-                        t.getTimestamp()
-                )).collect(Collectors.toList());
+                .map(t -> {
+                    logger.debug("Processing trade: {}", t);
+                    return new TradeResponse(
+                            t.getId(),
+                            t.getStockTicker(),
+                            t.getPrice(),
+                            t.getVolume(),
+                            t.getBuyOrSell(),
+                            t.getStatusCode(),
+                            t.getTimestamp()
+                    );
+                }).collect(Collectors.toList());
     }
 
     public TradeResponse sellTrade(Long tradeId) {
+        logger.info("Selling trade with ID: {}", tradeId);
         Trade trade = tradeRepository.findById(tradeId)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Trade not found"));
+                .orElseThrow(() -> {
+                    logger.error("Trade not found with ID: {}", tradeId);
+                    return new ResponseStatusException(HttpStatus.NOT_FOUND, "Trade not found");
+                });
 
-        // Check if already sold
         if ("SELL".equalsIgnoreCase(trade.getBuyOrSell())) {
+            logger.warn("Attempt to sell an already sold trade: {}", tradeId);
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Trade is already sold");
         }
 
-        // Update to sell
         trade.setBuyOrSell("SELL");
-        trade.setStatusCode(TradeStatus.COMPLETED); // Mark completed after selling
-        trade.setTimestamp(LocalDateTime.now()); // Optional: update to sell time
+        trade.setStatusCode(TradeStatus.COMPLETED);
+        trade.setTimestamp(LocalDateTime.now());
 
         Trade updatedTrade = tradeRepository.save(trade);
+        logger.debug("Trade updated to SELL: {}", updatedTrade);
 
         return new TradeResponse(
                 updatedTrade.getId(),
@@ -131,25 +154,29 @@ public class TradeService {
     private SoldTradeRepository soldTradeRepository;
 
     public TradeResponse sellTrade(Long tradeId, BigDecimal sellingPrice) {
+        logger.info("Selling trade with ID: {} at price: {}", tradeId, sellingPrice);
         Trade trade = tradeRepository.findById(tradeId)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Trade not found"));
+                .orElseThrow(() -> {
+                    logger.error("Trade not found with ID: {}", tradeId);
+                    return new ResponseStatusException(HttpStatus.NOT_FOUND, "Trade not found");
+                });
 
         if ("SELL".equalsIgnoreCase(trade.getBuyOrSell())) {
+            logger.warn("Attempt to sell an already sold trade: {}", tradeId);
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Trade is already sold");
         }
 
-        // Update trade record
         trade.setBuyOrSell("SELL");
         trade.setStatusCode(TradeStatus.COMPLETED);
         trade.setTimestamp(LocalDateTime.now());
         tradeRepository.save(trade);
 
-        // Calculate profit/loss
         BigDecimal purchasePrice = trade.getPrice();
         BigDecimal pl = sellingPrice.subtract(purchasePrice)
                 .multiply(BigDecimal.valueOf(trade.getVolume()));
 
-        // Save sold trade record
+        logger.debug("Calculated Profit/Loss: {}", pl);
+
         SoldTrade soldTrade = new SoldTrade();
         soldTrade.setStockTicker(trade.getStockTicker());
         soldTrade.setPurchasePrice(purchasePrice);
@@ -158,6 +185,8 @@ public class TradeService {
         soldTrade.setProfitOrLoss(pl);
         soldTrade.setSellDate(LocalDateTime.now());
         soldTradeRepository.save(soldTrade);
+
+        logger.debug("Sold trade record saved: {}", soldTrade);
 
         return new TradeResponse(
                 trade.getId(),
